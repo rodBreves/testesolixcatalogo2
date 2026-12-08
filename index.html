@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja de peças Solix XT</title>
+<meta name="claude:search" content="Catálogo de peças do robô Solix XT em formato de loja online: vitrine com destaques, navegação por módulo, busca, filtros por grupo e uma página para cada peça com foto, códigos, quantidade usada no robô e onde ela é montada. As peças vão para uma lista de pedido que é enviada pelo WhatsApp. Parece um e-commerce de peças de máquinas agrícolas, com cabeçalho de busca, faixa verde de categorias e cartões de produto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday commerce: a parts store a technician trusts
+   IDEA the online parts shop of a farm-machinery dealer: search bar, green category strip, product cards, order list
+   PICTURE the robot in the field as the shop's banner, then product photos on white everywhere
+   COLOUR white ground, ink, deep field green for header strip and banner, machine yellow for buttons, red only for warnings
+   TYPE Archivo expanded for titles and prices of figures, Inter for everything else
+   LAYOUT header (logo, search, list) + category strip; banner with figures; module tiles; sidebar filters + product grid; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1310);--ink:light-dark(#111a15,#e7eee9);--mute:light-dark(#54645b,#9fb2a7);--line:light-dark(#dfe6e1,#25352d);--panel:light-dark(#f3f6f3,#141f19);--card:light-dark(#ffffff,#121b16);--green:#123d2b;--green2:#0b2a1d;--yel:#ffcc00;--red:#c62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+button{font:inherit;color:inherit}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:0;background:var(--yel);color:#1c1700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.tile:focus-visible,.pcard button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding-block:12px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img{height:34px;width:auto;display:block}
+.brand span{font-size:13px;color:var(--mute);border-left:1px solid var(--line);padding-left:14px;white-space:nowrap}
+.search{position:relative}
+.search input{width:100%;font:16px Inter,sans-serif;min-height:46px;padding:10px 16px 10px 44px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mute)}
+.cartbtn .n{background:var(--green);color:#fff;border-radius:999px;min-width:24px;height:24px;font-size:13px;display:inline-grid;place-items:center;padding:0 6px}
+.cats{background:var(--green);color:#eef4ef}
+.cats .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cats button{flex:none;background:none;border:0;color:inherit;font:500 14px Inter,sans-serif;padding:12px 14px;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent;min-height:44px}
+.cats button[aria-pressed=true]{border-bottom-color:var(--yel);color:#fff;font-weight:600}
+@media(max-width:720px){.bar{grid-template-columns:auto auto;}.search{grid-column:1 / -1;grid-row:2}.brand span{display:none}.cartbtn .lbl{display:none}}
+</style>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#inicio" aria-label="Início"><img src="logo.png" alt="Solinftec" width="160" height="34"><span>Peças Solix XT</span></a>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Busque por peça, código AMS/EPT ou part number" aria-label="Buscar peças"></label>
+    <button class="btn cartbtn" id="openCart" type="button"><span class="lbl">Lista de pedido</span><span class="n" id="cartN">0</span></button>
+  </div>
+  <nav class="cats" aria-label="Módulos"><div class="wrap" id="cats"></div></nav>
+</header>
+
+<style>
+.hero{position:relative;background:var(--green2);color:#f2f6f3;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 55%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,24,16,.92) 0%,rgba(7,24,16,.7) 38%,rgba(7,24,16,.05) 72%)}
+.hero .wrap{position:relative;z-index:1;padding-block:clamp(40px,7vw,96px);min-height:min(62vh,520px);display:flex;flex-direction:column;justify-content:center}
+.conf{align-self:flex-start;font-size:13px;font-weight:600;background:var(--red);color:#fff;padding:3px 10px;border-radius:4px;margin-bottom:16px}
+.hero h1{font-size:clamp(36px,5.4vw,58px);max-width:13ch;color:#fff}
+.hero p{max-width:44ch;font-size:17px;opacity:.92;margin:14px 0 22px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero .ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.figs{background:var(--panel);border-bottom:1px solid var(--line)}
+.figs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-block:18px}
+.figs b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-size:clamp(24px,3vw,34px);line-height:1;color:var(--green);white-space:nowrap}
+:root[data-theme=dark] .figs b{color:var(--yel)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .figs b{color:var(--yel)}}
+.figs span{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.figs .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero::after{background:linear-gradient(0deg,rgba(7,24,16,.94) 20%,rgba(7,24,16,.45) 100%)}}
+</style>
+<section class="hero" id="inicio">
+  <img class="bg" src="solix.webp" alt="Robô Solix XT em frente ao prédio da Solinftec">
+  <div class="wrap">
+    <span class="conf">Confidencial · uso interno</span>
+    <h1>Todas as peças do Solix XT em um só lugar</h1>
+    <p>Encontre cada componente do robô com foto, código e quantidade usada. Monte sua lista e envie o pedido pelo WhatsApp.</p>
+    <div class="ctas"><a class="btn" href="#loja">Ver todas as peças</a><a class="btn ghost" href="#modulos">Navegar por módulo</a></div>
+  </div>
+</section>
+<div class="figs"><div class="wrap">
+  <div><b id="fProd">–</b><span>peças diferentes</span></div>
+  <div><b id="fItens">–</b><span>linhas nas BOMs</span></div>
+  <div><b>8</b><span>módulos do robô</span></div>
+  <div><b id="fFoto">–</b><span>peças com foto</span></div>
+</div></div>
+
+<style>
+.sec{padding-block:clamp(32px,5vw,56px)}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(26px,3.2vw,34px)}
+.sec-h p{margin:6px 0 0;color:var(--mute)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.rail>*{scroll-snap-align:start}
+.railnav{display:flex;gap:8px}
+.railnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:14px;padding:10px 14px 10px 10px;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:var(--green);transform:translateY(-2px)}
+.tile .im{width:96px;height:96px;border-radius:10px;background:#fff;display:grid;place-items:center;border:1px solid var(--line)}
+.tile .im img{max-width:84px;max-height:84px;object-fit:contain}
+.tile b{display:block;font-size:16px}
+.tile span{font-size:14px;color:var(--mute)}
+@media(max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tiles{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="destaques"><div class="wrap">
+  <div class="sec-h"><div><h2>Componentes principais</h2><p>Os itens que definem cada módulo do robô.</p></div><div class="railnav"><button type="button" id="rPrev" aria-label="Anteriores">‹</button><button type="button" id="rNext" aria-label="Próximos">›</button></div></div>
+  <div class="rail" id="rail"></div>
+</div></section>
+<section class="sec" id="modulos" style="background:var(--panel)"><div class="wrap">
+  <div class="sec-h"><div><h2>Peças por módulo</h2><p>Escolha uma parte do robô para ver só as peças dela.</p></div></div>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<style>
+.shop{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.side{position:sticky;top:132px;display:grid;gap:22px}
+.side h3{font-family:Inter,sans-serif;font-size:14px;font-weight:600;letter-spacing:0;margin:0 0 8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--green)}
+.opt em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.filters summary{display:none}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .info{color:var(--mute);font-size:15px}
+.toolbar .info b{color:var(--ink)}
+.toolbar select{font:15px Inter,sans-serif;min-height:42px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 14px}
+.chip{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.pcard{border:1px solid var(--line);border-radius:14px;background:var(--card);display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+.pcard:hover{border-color:#b9c8bf;box-shadow:0 6px 18px rgba(16,40,28,.08)}
+.pcard .ph{all:unset;cursor:pointer;aspect-ratio:1;background:#fff;display:grid;place-items:center;padding:14px;position:relative;border-bottom:1px solid var(--line)}
+.pcard .ph img{width:100%;height:100%;object-fit:contain}
+.pcard .ph .nf{color:#7d8c84;font-size:13px}
+.badge{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#eef3ef;color:#2d4337}
+.badge.old{top:auto;bottom:10px;background:#fff4cc;color:#5c4700}
+.badge.na{left:auto;right:10px;background:var(--red);color:#fff}
+.pcard .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard .nm{all:unset;cursor:pointer;font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .cd{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.pcard .qt{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:20px;margin-top:auto;padding-top:6px}
+.pcard .qt small{font:400 13px Inter,sans-serif;color:var(--mute)}
+.pcard .add{margin-top:6px;width:100%}
+.pcard .add.in{background:var(--green);color:#fff}
+.more{display:flex;justify-content:center;margin-top:24px}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:860px){.shop{grid-template-columns:1fr}.side{position:static}.filters summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;font-weight:600}.filters[open] summary{margin-bottom:14px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pcard .bd{padding:10px}.pcard .nm{font-size:14px}}
+</style>
+<section class="sec" id="loja"><div class="wrap">
+  <div class="sec-h"><div><h2 id="shopTitle">Todas as peças</h2><p id="shopSub">Clique numa peça para ver detalhes, códigos e onde ela é montada.</p></div></div>
+  <div class="shop">
+    <aside class="side">
+      <details class="filters" id="filt" open><summary>Filtros <span id="fN"></span></summary>
+        <div style="display:grid;gap:22px">
+          <div><h3>Grupo</h3><div id="fGroups"></div></div>
+          <div><h3>Mostrar</h3>
+            <label class="opt"><input type="checkbox" id="fImg">Só peças com foto</label>
+            <label class="opt"><input type="checkbox" id="fFix">Esconder parafusos e fixação</label>
+            <label class="opt"><input type="checkbox" id="fLib">Só liberadas para compra</label>
+            <label class="opt"><input type="checkbox" id="fOld">Esconder peças só da V1.0.0</label>
+          </div>
+          <button class="btn ghost" type="button" id="clear">Limpar filtros</button>
+        </div>
+      </details>
+    </aside>
+    <div>
+      <div class="toolbar"><span class="info" id="info"></span>
+        <label>Ordenar <select id="sort"><option value="rel">Mais relevantes</option><option value="az">Nome, A a Z</option><option value="qty">Mais usadas no robô</option></select></label></div>
+      <div class="chips" id="active"></div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Nenhuma peça encontrada. Tente outro termo ou limpe os filtros.</p>
+      <div class="more"><button class="btn ghost" type="button" id="moreBtn">Ver mais peças</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!--QR-->
+<style>
+.qrband{background:var(--green);color:#eef4ef}
+.qrband .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center;padding-block:40px}
+.qrband .card{background:#fff;border-radius:12px;padding:12px;width:170px}
+.qrband img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.qrband h2{font-size:clamp(22px,2.6vw,28px);color:#fff}
+.qrband p{margin:8px 0 0;max-width:60ch;opacity:.9}
+@media(max-width:560px){.qrband .wrap{grid-template-columns:1fr}}
+</style>
+<section class="qrband"><div class="wrap">
+  <div class="card"><img src="qr.png" alt="QR code que abre este catálogo" width="170" height="170"></div>
+  <div><h2>Leve o catálogo no celular</h2><p>Escaneie o QR code para abrir esta loja de peças no celular, direto na bancada ou no campo.</p></div>
+</div></section>
+<!--/QR-->
+<style>footer{padding:22px 0;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}</style>
+<footer><div class="wrap">Catálogo interno de peças do robô Solix XT · Solinftec · Time de Produtos. Dados das BOMs EPT003735 v1.0.1 e Planetária v1.0.0, mais as peças da EPT003735 v1.0.0 que não estão na v1.0.1 (marcadas no cartão). Sem preços: as BOMs não trazem custos completos.</div></footer>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);z-index:40;display:flex}
+.ov[hidden]{display:none}
+.modal{margin:auto;background:var(--bg);border-radius:16px;width:min(920px,94vw);max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.modal .pic{background:#fff;display:grid;place-items:center;padding:28px;min-height:320px;border-right:1px solid var(--line)}
+.modal .pic img{max-width:100%;max-height:420px;object-fit:contain}
+.modal .info{padding:26px 26px 24px;display:flex;flex-direction:column;gap:12px}
+.modal h2{font-size:clamp(22px,2.4vw,28px)}
+.x{align-self:flex-end;border:0;background:var(--panel);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:20px;margin-bottom:-6px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.uses{font-size:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.uses div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
+.uses div:first-child{border-top:0;background:var(--panel);font-weight:600}
+.uses span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.buy{display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:8px}
+.step button{width:42px;height:42px;border:0;background:none;cursor:pointer;font-size:18px}
+.step input{width:56px;text-align:center;border:0;background:none;font:600 16px Inter,sans-serif;color:var(--ink)}
+@media(max-width:720px){.modal{grid-template-columns:1fr}.modal .pic{border-right:0;border-bottom:1px solid var(--line);min-height:220px}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg);z-index:41;box-shadow:-10px 0 30px rgba(0,0,0,.2);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s}
+.drawer.on{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer h2{font-size:24px}
+.dl{flex:1;overflow:auto;padding:6px 20px}
+.li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.li .im{width:64px;height:64px;background:#fff;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center}
+.li .im img{max-width:56px;max-height:56px;object-fit:contain}
+.li b{font-size:14px;display:block;line-height:1.3}
+.li small{color:var(--mute);font-size:13px}
+.li .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.li .rm{border:0;background:none;color:var(--red);cursor:pointer;font-size:14px;min-height:36px}
+.drawer footer{border-top:1px solid var(--line);padding:16px 20px;display:grid;gap:10px}
+.drawer footer p{margin:0;font-size:14px;color:var(--mute)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.who input{font:16px Inter,sans-serif;min-height:42px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn.wa{background:#1fa855;color:#fff;text-decoration:none}
+.btn.wa[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.wa-note{font-size:13px!important}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Detalhes da peça"><div class="modal" id="modal"></div></div>
+<div class="ov" id="ovCart" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Lista de pedido">
+  <header><h2>Lista de pedido</h2><button class="x" type="button" id="closeCart" aria-label="Fechar">×</button></header>
+  <div class="dl" id="dl"></div>
+  <footer><p id="dTot"></p>
+    <div class="who"><label>Cliente *<input id="wCli" placeholder="Ex.: Fazenda Boa Vista"></label><label>Nº do robô *<input id="wRobo" inputmode="numeric" placeholder="Ex.: 1008"></label><label>Seu nome<input id="wNome" autocomplete="name" placeholder="Ex.: João Silva"></label><label>Setor ou observação<input id="wSetor" placeholder="Ex.: Montagem, urgente"></label></div>
+    <a class="btn wa" id="sendWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Enviar pedido pelo WhatsApp</a>
+    <p class="wa-note" id="waNote">Abre o WhatsApp com o pedido pronto para (18) 99721-0062. É só tocar em enviar.</p>
+    <div class="row2"><button class="btn ghost" type="button" id="copyList">Copiar lista</button><button class="btn ghost" type="button" id="clearList">Esvaziar lista</button></div></footer>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const MODS=[
+{n:"Caixa de potência e baterias",pin:["Bateria de Litio 100Ah", "Disjuntor Bipolar DC 100A", "Fusível Faca ANL", "Relé Contator Auxiliar Partida", "Bloco Distribuidor 4 vias", "Par Barramento De Cobre"],d:"Distribuição de energia do robô: disjuntores, fusíveis, contatores, barramentos e o módulo das baterias.",s:["Caixa de potência XT","Modulo das baterias"]},
+{n:"Gerador diesel BD-13",pin:["Motor Diesel Toyama", "Wepower 5Kw", "Tanque De Combustivel De 28L", "Bateria Jupiter", "Filtro de Ar a Óleo", "Conjunto Escapamento"],d:"Módulo do motor diesel que gera energia a bordo, com tanque, carenagem e fixações.",s:["Modulo motor diesel bd-13","Modulo motor diesel bd-14"]},
+{n:"Tração e direção",pin:["The new motor sample", "The new controller sample", "Motor Servo 750W", "Rolamento Giratorio", "Engrenagem Cilindrica", "Sensor indutivo"],d:"Motores de tração e de direção, seus drivers, engrenagens e sensores de fim de curso.",s:["Tração & Direção"]},
+{n:"Eletrônica e controle",pin:["Kit Jetson Orin", "Raspberry pi4 4GB", "Dev Kit STM32", "Roteador Mikrotik", "Driver Motores Servo Kinco", "Fonte 30-60V"],d:"Main box e main box slave: computadores de bordo, roteador, fontes e chicotes.",s:["Main box","Main box Slave"]},
+{n:"Sensores e periféricos",pin:["Sensor lidar Mid-360", "Camera 3D de Barreira", "Giroscopio IMU", "Antena RTK Beitian BT 800S", "Camera USB 4m", "Warning light"],d:"Câmeras, lidar, IMU, antenas RTK, botões de emergência, iluminação e cabos de rede.",s:["Periféricos eletrônicos","Conjunto suporte das cameras quadro h","Conjunto suporte starlink","Suporte metalon camera sessao central"]},
+{n:"Pulverização",pin:["Bomba Zeta", "Kit Jetson Orin", "Camera VLS", "Sensor de Distancia LiDAR", "Atuador FY015D 250", "Motor para Tracionador"],d:"Implemento sprayer: boom box, bicos, tanques e hidráulica.",s:["Implemento Sprayer XT","Implemento Sprayer XT - boom box","Bicos de aplicação","Hidráulica Boom","Sistema de tanque","Conj. sistema de agitacao tanques insumo 150l","QUADRO AUXILIAR TANQUES 150L - C_tanques","Suporte motor conj. bomba zeta","Suporte fixacao tee - vertical","Suporte fixacao tee - horizontal","Suporte montado boom box"]},
+{n:"Barra de pulverização",d:"Barra boom sprayer de 7,5 m e seus componentes.",s:["Boom Sprayer 7,5M - Solix Xt","Primeiro lance boom 7,5m - lado esquerdo","Primeiro lance boom 7,5m - lado direito","Quadro central boom 7,5m","Conj. trava mecânica limitador atuador central","Conj. trava mecânica limitador atuador laterais","Batente encosto 1 sessao boom 7,5m","Suporte botao emergencia 1 sessao boom"]},
+{n:"Chassi e estrutura",pin:["Chassi Quadro H", "Pneu + aro 24", "Cubo De Roda Iveco", "Kit Coroa 36", "Rolamento de Rolete", "Coroa Titan"],d:"Quadro H, transmissão, rodas, cruzeta e torres estruturais.",s:["Solix XT (estrutura geral)","Conjunto Torres Estruturais Esquerda","Conjunto Torres Estruturais Direita","Sistema de cruzeta abertura 3m - 1m altura","Planetária: caixa eletrônica da hidráulica","Planetária: cruzeta abertura 3 m","Planetária: sistema de arrefecimento","Planetária: sistema de direção","Planetária: sistema hidráulico de óleo (freio)","Planetária: suportes de navegação e barreira"],sp:{n:"Tração planetária",d:"Redutores planetários Dana com motores de 3 kW, freio hidráulico, arrefecimento líquido e a caixa eletrônica que controla o sistema.",s:["Planetária: caixa eletrônica da hidráulica","Planetária: cruzeta abertura 3 m","Planetária: sistema de arrefecimento","Planetária: sistema de direção","Planetária: sistema hidráulico de óleo (freio)","Planetária: suportes de navegação e barreira"],pin:["Redutor Planetario","Motor Golden","Driver EZkontrol","Pneu Aro 15","ARO 27x10","Bomba Hidráulica HS40","Bomba Indflo","Radiador de refrigera","VALVULA ALIVIO","VALVULA SOLENOIDE","TRANSDUTOR DE PRESSAO","Esp32"]}}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n).toLocaleString("pt-BR");
+const PH={};const IMG=h=>PH[h]||"";
+const modOf=s=>{const i=MODS.findIndex(m=>m.s.includes(s));return i<0?MODS.length-1:i};
+const nice=d=>{d=d.replace(/^(AMS|EPT|IMP)\d+\s*-\s*/,"");const L=d.replace(/[^A-Za-zÀ-ú]/g,"");return L&&L.replace(/[^A-ZÀ-Þ]/g,"").length/L.length>.8?d.charAt(0)+d.slice(1).toLowerCase():d};
+const short=s=>s.replace(/^Planetária: /,"Planetária · ");
+let ROWS=[],P=[],state={mod:-1,groups:new Set(),img:false,fix:false,lib:false,sort:"rel",shown:1e9},cart={};
+try{cart=JSON.parse(localStorage.getItem("solixCart")||"{}")||{}}catch(e){cart={}}
+const save=()=>{try{localStorage.setItem("solixCart",JSON.stringify(cart))}catch(e){}};
+function build(rows){
+  ROWS=rows;const m=new Map();
+  rows.forEach(o=>{if(o.g==="Conjunto")return;const code=o.ams||o.ept;const k=(code||"")+"|"+o.d.toLowerCase();
+    let p=m.get(k);if(!p){p={k,d:nice(o.d),raw:o.d,ams:o.ams,ept:o.ept,pn:o.pn,sup:o.sup,f:o.f,g:o.g,img:o.img,st:o.st,v:o.v,u:o.u||"UN",uses:[],q:0,mods:new Set()};m.set(k,p)}
+    p.uses.push({s:o.s,q:o.q||0,u:o.u||"UN"});p.q+=o.q||0;p.mods.add(modOf(o.s));if(!p.img&&o.img)p.img=o.img;if(!p.f&&o.f)p.f=o.f;if(!p.sup&&o.sup)p.sup=o.sup;if(!p.pn&&o.pn)p.pn=o.pn;if(o.st==="Não liberado")p.st=o.st});
+  P=[...m.values()];
+  const pinRank=new Map();MODS.forEach((md,i)=>[...(md.pin||[]),...(md.sp?.pin||[])].forEach((pn,j)=>P.forEach(p=>{if(p.raw.toLowerCase().includes(pn.toLowerCase())&&!pinRank.has(p.k))pinRank.set(p.k,j)})));
+  const PRI=["Motores","Câmeras","Antenas","Eletrônica","Energia e baterias","Hidráulica","Mecânicos comprados","Peças mecânicas","Peças 3D e borracha","Outros","Cabos e conectores","Sem grupo","Fixação"];
+  P.forEach(p=>{p.rank=(pinRank.has(p.k)?pinRank.get(p.k):100)*20+PRI.indexOf(p.g)+(p.img?0:5)});
+  $("fProd").textContent=fmt(P.length);$("fItens").textContent=fmt(rows.length);$("fFoto").textContent=fmt(P.filter(p=>p.img).length);
+  $("cats").innerHTML=`<button type="button" data-m="-1" aria-pressed="true">Todas</button>`+MODS.map((md,i)=>`<button type="button" data-m="${i}" aria-pressed="false">${esc(md.n)}</button>`).join("");
+  renderAll();
+}
+const photo=(p,cls)=>p.img&&PH[p.img]?`<img src="${IMG(p.img)}" alt="" loading="lazy">`:`<span class="nf">${p.img?"Carregando foto":"Sem foto"}</span>`;
+function card(p){const inC=cart[p.k];
+  return `<article class="pcard"><button type="button" class="ph" data-open="${esc(p.k)}" aria-label="Ver ${esc(p.d)}">${photo(p)}<span class="badge">${esc(p.g)}</span>${p.st==="Não liberado"?`<span class="badge na">Não liberado</span>`:""}${p.v?`<span class="badge old">Só na BOM ${esc(p.v)}</span>`:""}</button>
+  <div class="bd"><button type="button" class="nm" data-open="${esc(p.k)}">${esc(p.d)}</button><span class="cd">${esc([p.ams,p.ept].filter(Boolean).join(" · ")||"Sem código")}</span>
+  <span class="qt">${fmt(p.q)} ${esc(p.u)} <small>por robô</small></span>
+  <button type="button" class="btn add${inC?" in":""}" data-add="${esc(p.k)}">${inC?`Na lista (${inC})`:"Adicionar à lista"}</button></div></article>`}
+function filtered(){const t=$("q").value.trim().toLowerCase();
+  let L=P.filter(p=>(state.mod<0||p.mods.has(state.mod))&&(!state.groups.size||state.groups.has(p.g))&&(!state.img||p.img)&&(!state.fix||p.g!=="Fixação")&&(!state.lib||p.st==="Liberado")&&(!state.old||!p.v)&&(!t||[p.raw,p.ams,p.ept,p.pn,p.f,p.sup].join(" ").toLowerCase().includes(t)));
+  if(state.sort==="az")L.sort((a,b)=>a.d.localeCompare(b.d,"pt"));else if(state.sort==="qty")L.sort((a,b)=>b.q-a.q);else L.sort((a,b)=>a.rank-b.rank);return L}
+function renderGrid(){
+  const L=filtered(),S=L.slice(0,state.shown);
+  $("grid").innerHTML=S.map(card).join("");$("empty").hidden=L.length>0;
+  $("moreBtn").parentElement.hidden=L.length<=state.shown;$("moreBtn").textContent=`Ver mais peças (${fmt(L.length-state.shown)} restantes)`;
+  $("info").innerHTML=`<b>${fmt(L.length)}</b> ${L.length===1?"peça":"peças"}`;
+  $("shopTitle").textContent=state.mod<0?"Todas as peças":MODS[state.mod].n;
+  $("shopSub").textContent=state.mod<0?"Clique numa peça para ver detalhes, códigos e onde ela é montada.":MODS[state.mod].d;
+  const base=P.filter(p=>state.mod<0||p.mods.has(state.mod)),gc={};base.forEach(p=>gc[p.g]=(gc[p.g]||0)+1);
+  $("fGroups").innerHTML=Object.keys(gc).sort((a,b)=>gc[b]-gc[a]).map(g=>`<label class="opt"><input type="checkbox" data-g="${esc(g)}" ${state.groups.has(g)?"checked":""}>${esc(g)}<em>${gc[g]}</em></label>`).join("");
+  const ch=[];if(state.mod>=0)ch.push(["mod",MODS[state.mod].n]);state.groups.forEach(g=>ch.push(["g:"+g,g]));if(state.img)ch.push(["img","Com foto"]);if(state.fix)ch.push(["fix","Sem fixação"]);if(state.lib)ch.push(["lib","Liberadas"]);if(state.old)ch.push(["old","Sem peças V1.0.0"]);if($("q").value.trim())ch.push(["q",`“${$("q").value.trim()}”`]);
+  $("active").innerHTML=ch.map(([k,l])=>`<button type="button" class="chip" data-rm="${esc(k)}">${esc(l)} ×</button>`).join("");$("fN").textContent=ch.length?`(${ch.length})`:"";
+  document.querySelectorAll("#cats button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===state.mod));
+}
+function renderRail(){const picks=[];MODS.forEach(md=>{[...(md.pin||[]).slice(0,2),...(md.sp?.pin||[]).slice(0,2)].forEach(pn=>{const p=P.find(x=>x.raw.toLowerCase().includes(pn.toLowerCase())&&x.img);if(p&&!picks.includes(p))picks.push(p)})});$("rail").innerHTML=picks.map(card).join("")}
+function renderTiles(){$("tiles").innerHTML=MODS.map((md,i)=>{const ps=P.filter(p=>p.mods.has(i));const r=(md.pin||[]).map(pn=>ps.find(p=>p.raw.toLowerCase().includes(pn.toLowerCase())&&p.img)).find(Boolean)||ps.find(p=>p.img);
+  return `<button type="button" class="tile" data-m="${i}"><span class="im">${r&&PH[r.img]?`<img src="${IMG(r.img)}" alt="">`:""}</span><span><b>${esc(md.n)}</b><span>${fmt(ps.length)} peças</span></span></button>`}).join("")}
+function renderCart(){const ks=Object.keys(cart).filter(k=>P.some(p=>p.k===k));const n=ks.reduce((s,k)=>s+cart[k],0);$("cartN").textContent=ks.length;
+  $("dl").innerHTML=ks.length?ks.map(k=>{const p=P.find(x=>x.k===k);return `<div class="li"><span class="im">${p.img&&PH[p.img]?`<img src="${IMG(p.img)}" alt="">`:""}</span><div><b>${esc(p.d)}</b><small>${esc([p.ams,p.ept].filter(Boolean).join(" · ")||"Sem código")}</small><div class="row"><span class="step"><button type="button" data-dec="${esc(k)}" aria-label="Menos">−</button><input value="${cart[k]}" data-qty="${esc(k)}" inputmode="numeric" aria-label="Quantidade"><button type="button" data-inc="${esc(k)}" aria-label="Mais">+</button></span><button type="button" class="rm" data-del="${esc(k)}">Remover</button></div></div></div>`}).join(""):`<p class="empty" style="margin-top:16px">Sua lista está vazia. Adicione peças pelo botão “Adicionar à lista”.</p>`;
+  $("dTot").textContent=ks.length?`${ks.length} ${ks.length===1?"peça":"peças"} · ${fmt(n)} ${n===1?"unidade":"unidades"}`:"";$("copyList").disabled=!ks.length;if(typeof updWa==="function")updWa()}
+function renderAll(){renderGrid();renderRail();renderTiles();renderCart()}
+function openP(k){const p=P.find(x=>x.k===k);if(!p)return;
+  $("modal").innerHTML=`<div class="pic">${p.img&&PH[p.img]?`<img src="${IMG(p.img)}" alt="${esc(p.d)}">`:`<span class="nf">Sem foto na BOM</span>`}</div><div class="info"><button class="x" type="button" data-close aria-label="Fechar">×</button>
+  <span class="badge" style="position:static;align-self:flex-start">${esc(p.g)}</span><h2>${esc(p.d)}</h2>
+  <dl class="kv">${p.ams?`<dt>Código AMS</dt><dd>${esc(p.ams)}</dd>`:""}${p.ept?`<dt>Código EPT/SAP</dt><dd>${esc(p.ept)}</dd>`:""}${p.pn?`<dt>Part number</dt><dd>${esc(p.pn)}</dd>`:""}${p.f?`<dt>Função</dt><dd>${esc(p.f)}</dd>`:""}${p.sup?`<dt>Fornecedor</dt><dd>${esc(p.sup)}</dd>`:""}<dt>Status</dt><dd>${esc(p.st==="Liberado"?"Liberado para compra":p.st||"–")}</dd>${p.v?`<dt>Origem</dt><dd>BOM ${esc(p.v)}. Não aparece na BOM V1.0.1.</dd>`:""}</dl>
+  <div class="uses"><div><span>Onde é usada</span><span>${fmt(p.q)} ${esc(p.u)} no robô</span></div>${p.uses.map(u=>`<div><span>${esc(short(u.s))}</span><span>${fmt(u.q)} ${esc(u.u)}</span></div>`).join("")}</div>
+  <div class="buy"><span class="step"><button type="button" id="mDec" aria-label="Menos">−</button><input id="mQty" value="${cart[k]||p.q||1}" inputmode="numeric" aria-label="Quantidade"><button type="button" id="mInc" aria-label="Mais">+</button></span><button type="button" class="btn" id="mAdd">${cart[k]?"Atualizar lista":"Adicionar à lista"}</button></div></div>`;
+  $("ov").hidden=false;document.body.style.overflow="hidden";
+  const qi=$("mQty");$("mDec").onclick=()=>qi.value=Math.max(1,(+qi.value||1)-1);$("mInc").onclick=()=>qi.value=(+qi.value||0)+1;
+  $("mAdd").onclick=()=>{cart[k]=Math.max(1,parseInt(qi.value)||1);save();closeP();renderAll();toast("Peça adicionada à lista")};$("modal").querySelector(".x").focus()}
+function closeP(){$("ov").hidden=true;document.body.style.overflow=""}
+const openCart=()=>{$("drawer").classList.add("on");$("ovCart").hidden=false;renderCart()},closeCart=()=>{$("drawer").classList.remove("on");$("ovCart").hidden=true};
+let tt;const toast=m=>{$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),1800)};
+const goShop=()=>$("loja").scrollIntoView({behavior:"smooth",block:"start"});
+document.addEventListener("click",e=>{const t=e.target;
+  const o=t.closest("[data-open]");if(o){openP(o.dataset.open);return}
+  const a=t.closest("[data-add]");if(a){const k=a.dataset.add,p=P.find(x=>x.k===k);if(cart[k]){openCart()}else{cart[k]=p.q||1;save();renderAll();toast("Peça adicionada à lista")}return}
+  const m=t.closest("[data-m]");if(m){state.mod=+m.dataset.m;state.shown=1e9;state.groups.clear();renderGrid();if(m.classList.contains("tile")||m.closest("#cats"))goShop();return}
+  const r=t.closest("[data-rm]");if(r){const k=r.dataset.rm;if(k==="mod")state.mod=-1;else if(k.startsWith("g:"))state.groups.delete(k.slice(2));else if(k==="q")$("q").value="";else{state[k]=false;$("f"+k[0].toUpperCase()+k.slice(1)).checked=false}renderGrid();return}
+  if(t.closest("[data-close]")||t===$("ov")){closeP();return}
+  const d=t.closest("[data-dec],[data-inc],[data-del]");if(d){const k=d.dataset.dec||d.dataset.inc||d.dataset.del;if(d.dataset.del)delete cart[k];else cart[k]=Math.max(1,cart[k]+(d.dataset.inc?1:-1));save();renderCart();renderGrid();renderRail()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.g){t.checked?state.groups.add(t.dataset.g):state.groups.delete(t.dataset.g);state.shown=1e9;renderGrid()}
+  if(t.dataset.qty){cart[t.dataset.qty]=Math.max(1,parseInt(t.value)||1);save();renderCart()}});
+$("fImg").onchange=e=>{state.img=e.target.checked;renderGrid()};$("fFix").onchange=e=>{state.fix=e.target.checked;renderGrid()};$("fLib").onchange=e=>{state.lib=e.target.checked;renderGrid()};$("fOld").onchange=e=>{state.old=e.target.checked;renderGrid()};
+$("sort").onchange=e=>{state.sort=e.target.value;renderGrid()};
+$("clear").onclick=()=>{state={...state,mod:-1,groups:new Set(),img:false,fix:false,lib:false,old:false,shown:1e9};["fImg","fFix","fLib","fOld"].forEach(i=>$(i).checked=false);$("q").value="";renderGrid()};
+let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{state.shown=1e9;renderGrid()},150)});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")goShop()});
+$("moreBtn").onclick=()=>{state.shown+=24;renderGrid()};
+$("rPrev").onclick=()=>$("rail").scrollBy({left:-$("rail").clientWidth,behavior:"smooth"});$("rNext").onclick=()=>$("rail").scrollBy({left:$("rail").clientWidth,behavior:"smooth"});
+$("openCart").onclick=openCart;$("closeCart").onclick=closeCart;$("ovCart").onclick=closeCart;
+$("clearList").onclick=()=>{cart={};save();renderAll()};
+$("copyList").onclick=async()=>{const txt=listText(false);
+  try{await navigator.clipboard.writeText(txt);toast("Lista copiada. Cole no e-mail ou no pedido.")}catch(e){toast("Não foi possível copiar aqui")}};
+
+const WA="5518997210062";
+const listText=(rich)=>{const ks=Object.keys(cart).filter(k=>P.some(p=>p.k===k));let u=0;
+  const lines=ks.map((k,i)=>{const p=P.find(x=>x.k===k);u+=cart[k];return `${i+1}) ${cart[k]} ${p.u} - ${[p.ams,p.ept].filter(Boolean).join(" / ")||"sem código"} - ${p.d}`});
+  const nome=$("wNome").value.trim(),setor=$("wSetor").value.trim(),cli=$("wCli").value.trim(),robo=$("wRobo").value.trim(),b=rich?"*":"";
+  return `${b}Pedido de peças - Solix XT${b}\n`+(cli?`Cliente: ${cli}\n`:"")+(robo?`Robô nº: ${robo}\n`:"")+(nome?`Solicitante: ${nome}\n`:"")+(setor?`Setor/obs.: ${setor}\n`:"")+`\n${lines.join("\n")}\n\nTotal: ${ks.length} ${ks.length===1?"peça":"peças"}, ${u} ${u===1?"unidade":"unidades"}`};
+const updWa=()=>{const has=Object.keys(cart).some(k=>P.some(p=>p.k===k));const a=$("sendWa");
+  const miss=[!$("wCli").value.trim()&&"o cliente",!$("wRobo").value.trim()&&"o número do robô"].filter(Boolean);
+  if(!has||miss.length){a.setAttribute("aria-disabled","true");a.href="#";$("waNote").textContent=!has?"Adicione peças à lista para enviar o pedido.":`Preencha ${miss.join(" e ")} para enviar o pedido.`;return}
+  const url="https://wa.me/"+WA+"?text="+encodeURIComponent(listText(true));a.removeAttribute("aria-disabled");a.href=url;
+  $("waNote").textContent=url.length>6000?"Lista muito grande para uma mensagem: use “Copiar lista” e cole no WhatsApp.":"Abre o WhatsApp com o pedido pronto para (18) 99721-0062. É só tocar em enviar."};
+try{$("wNome").value=localStorage.getItem("solixNome")||"";$("wSetor").value=localStorage.getItem("solixSetor")||""}catch(e){}
+["wNome","wSetor","wCli","wRobo"].forEach(id=>{try{$(id).value=localStorage.getItem("solix_"+id)||$(id).value}catch(e){}$(id).addEventListener("input",()=>{try{localStorage.setItem("solix_"+id,$(id).value)}catch(e){}updWa()})});
+$("sendWa").addEventListener("click",e=>{if($("sendWa").getAttribute("aria-disabled")==="true"){e.preventDefault();const f=!$("wCli").value.trim()?"wCli":!$("wRobo").value.trim()?"wRobo":null;if(f){$(f).focus();toast("Preencha o cliente e o número do robô")}return}updWa();toast("Abrindo o WhatsApp…")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeP();closeCart()}});
+const inline=document.getElementById("bomData");
+if(inline){Object.assign(PH,JSON.parse(document.getElementById("fotoData").textContent));build(JSON.parse(inline.textContent))}
+else{$("info").textContent="Carregando peças…";fetch("bom.json").then(r=>r.json()).then(d=>{build(d);[0,1,2,3,4,5].forEach(i=>fetch("fotos"+i+".json").then(r=>r.json()).then(m=>{Object.assign(PH,m);renderAll()}).catch(()=>{}))}).catch(()=>{$("info").textContent="Não foi possível carregar as peças."})}
+}
+</script>
+</body>
+</html>
